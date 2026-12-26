@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ran-agent-itu"
+version = "0.1.0"
+description = "Physics-grounded autonomous RAN engineering agent harness for the Zindi x ITU AI Agents for RAN Challenge."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+]
+
+[project.scripts]
+ran-agent = "ran_agent.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["ran_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

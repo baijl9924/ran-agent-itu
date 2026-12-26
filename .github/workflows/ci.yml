@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-benchmark:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Compile check
+        run: python -m compileall -q ran_agent tests
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run 20-task synthetic benchmark
+        run: python -m ran_agent benchmark
+
+      - name: Run mock end-to-end solve and submission validation
+        run: |
+          python -m ran_agent solve --mock --output /tmp/ci_sub.csv --summary /tmp/ci_summary.json --checkpoint /tmp/ci_ckpt.jsonl
+          python -m ran_agent validate /tmp/ci_sub.csv
